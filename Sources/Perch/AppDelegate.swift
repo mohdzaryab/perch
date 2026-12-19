@@ -8,7 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var shelf = IslandController(store: store)
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
-    private var cycleTimer: Timer?
+    private var demoBackdrop: DemoBackdrop?
 
     private static let toggleCombo = KeyCombo(
         keyCode: UInt32(kVK_ANSI_P), carbonModifiers: UInt32(controlKey | optionKey), label: "P"
@@ -37,9 +37,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             store.add(CommandLine.arguments[(index + 1)...].map { URL(fileURLWithPath: $0) })
         }
         if CommandLine.arguments.contains("--show") { shelf.expand() }
-        // Debug aid: open and close on a timer so the animation can be recorded.
-        if CommandLine.arguments.contains("--cycle") {
-            cycleTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.shelf.toggle() }
+        if let index = CommandLine.arguments.firstIndex(of: "--demo") {
+            runDemo(files: CommandLine.arguments[(index + 1)...].map { URL(fileURLWithPath: $0) })
+        }
+    }
+
+    /// Plays a fixed open, drop, shrink, reopen sequence over a plain backdrop, for recording the README demo.
+    private func runDemo(files: [URL]) {
+        guard let screen = NSScreen.main else { return }
+        let level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 2)
+        demoBackdrop = DemoBackdrop(screen: screen, size: CGSize(width: 720, height: 240), below: level)
+        let steps: [(TimeInterval, () -> Void)] = [
+            (2.5, { [weak self] in self?.shelf.expand(on: screen) }),
+            (3.9, { [weak self] in self?.store.add(files) }),
+            (5.6, { [weak self] in self?.shelf.settle() }),
+            (7.2, { [weak self] in self?.shelf.expand(on: screen) }),
+            (9.0, { [weak self] in self?.shelf.settle() }),
+            (11.5, { NSApp.terminate(nil) }),
+        ]
+        for (delay, step) in steps {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: step)
         }
     }
 

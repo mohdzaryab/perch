@@ -1,5 +1,7 @@
 # Perch
 
+<img src="assets/demo.gif" width="720" alt="Perch demo: an island opens from the notch, takes four files, shrinks to a count beside the notch, and reopens">
+
 A shelf for files in transit that lives in the notch. Start dragging a file anywhere and an island grows out of the notch. Drop files on it, switch apps or spaces, then drag them back out where you need them.
 
 - Lives in the menu bar; no Dock icon.
@@ -24,3 +26,5 @@ Only the Command Line Tools are needed, no Xcode. Requires macOS 14 or later.
 ## Not yet
 
 Text and image snippets, file promises (drags from Photos or Mail), multiple shelves, and keeping the shelf across restarts.
+
+The demo above is recorded with `Perch --demo <files>`, which plays a fixed sequence over a plain backdrop.
