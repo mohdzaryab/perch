@@ -8,12 +8,14 @@ A shelf for files in transit that lives in the notch. Start dragging a file anyw
 - While it holds files, a small count sits beside the notch; hover it to open the island again.
 - Disappears into the notch when empty. **⌃⌥P** opens or closes it by hand.
 - On screens without a notch, the island hangs from the top centre of the menu bar.
+- **Start at Login** in the menu bar menu (needs the app in /Applications).
 - Right-click a file for *Show in Finder* and *Remove from Shelf*.
 
 ## Build and run
 
 ```
-./build.sh run    # builds build/Perch.app and launches it
+./build.sh run      # builds build/Perch.app and launches it
+./build.sh install  # builds, copies to /Applications and launches from there
 ./test.sh         # unit tests for the store and island geometry
 ```
 

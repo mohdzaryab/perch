@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds Perch and wraps it in an ad-hoc signed .app bundle.
 #   ./build.sh        build build/Perch.app
-#   ./build.sh run    build, then (re)launch it
+#   ./build.sh run      build, then (re)launch it
+#   ./build.sh install  build, copy to /Applications, and launch it from there
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -22,4 +23,12 @@ echo "Built $APP"
 if [ "${1:-}" = "run" ]; then
     pkill -x Perch 2>/dev/null || true
     open "$APP"
+fi
+
+if [ "${1:-}" = "install" ]; then
+    pkill -x Perch 2>/dev/null || true
+    rm -rf /Applications/Perch.app
+    cp -R "$APP" /Applications/Perch.app
+    open /Applications/Perch.app
+    echo "Installed /Applications/Perch.app"
 fi
