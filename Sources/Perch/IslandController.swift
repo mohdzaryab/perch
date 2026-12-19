@@ -54,6 +54,7 @@ final class IslandController {
         panel.isReleasedWhenClosed = false
         panel.appearance = NSAppearance(named: .darkAqua)
         panel.contentView = container
+        island.autoresizingMask = [.width, .height]
         container.addSubview(island)
 
         island.onHoverChanged = { [weak self] inside in
@@ -90,11 +91,15 @@ final class IslandController {
         state = .expanded
         island.notch = notch
 
+        // Grow the window first with the island still drawn at its old size, then spring the island open.
         panel.setFrame(IslandGeometry.windowFrame(notch, screenFrame: target.frame), display: false)
-        island.frame = islandRect(startSize)
+        island.frame = container.bounds
         island.layoutSubtreeIfNeeded()
+        island.setShape(startSize, radius: IslandView.compactRadius, animation: .none)
+        panel.displayIfNeeded()
         panel.orderFrontRegardless()
-        animateIsland(to: IslandGeometry.expandedSize(notch), expanded: true)
+        island.setShape(IslandGeometry.expandedSize(notch), radius: IslandView.expandedRadius, animation: .open)
+        island.setExpanded(true, animated: true)
     }
 
     /// Closes the island to its resting state: compact if it holds files, gone if it doesn't.
@@ -105,14 +110,18 @@ final class IslandController {
         let target: State = store.items.isEmpty ? .hidden : .compact
         let size = target == .compact ? IslandGeometry.compactSize(notch) : IslandGeometry.restingSize(notch)
         state = target
-        animateIsland(to: size, expanded: false) { [weak self] in
+        island.setExpanded(false, animated: true)
+        island.setShape(size, radius: IslandView.compactRadius, animation: .close) { [weak self] in
             guard let self, self.state == target else { return }
             if target == .hidden {
                 self.panel.orderOut(nil)
             } else {
                 // Shrink the window to the island so the rest of the menu bar stays clickable.
-                self.panel.setFrame(IslandGeometry.frame(size: size, screenFrame: screen.frame), display: true)
+                self.panel.setFrame(IslandGeometry.frame(size: size, screenFrame: screen.frame), display: false)
                 self.island.frame = self.container.bounds
+                self.island.layoutSubtreeIfNeeded()
+                self.island.setShape(size, radius: IslandView.compactRadius, animation: .none)
+                self.panel.displayIfNeeded()
             }
         }
     }
@@ -152,27 +161,6 @@ final class IslandController {
     // MARK: Helpers
 
     private var pointerIsOverIsland: Bool {
-        panel.convertToScreen(island.frame).contains(NSEvent.mouseLocation)
-    }
-
-    /// A rect of `size` hanging from the top centre of the window.
-    private func islandRect(_ size: CGSize) -> NSRect {
-        let bounds = container.bounds
-        return NSRect(x: (bounds.width - size.width) / 2, y: bounds.height - size.height, width: size.width, height: size.height)
-    }
-
-    private func animateIsland(to size: CGSize, expanded: Bool, completion: (() -> Void)? = nil) {
-        let target = islandRect(size)
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = expanded ? 0.38 : 0.26
-            // Opening overshoots slightly for a soft bounce; closing just eases.
-            context.timingFunction = expanded
-                ? CAMediaTimingFunction(controlPoints: 0.3, 1.3, 0.5, 1)
-                : CAMediaTimingFunction(name: .easeInEaseOut)
-            context.allowsImplicitAnimation = true
-            island.animator().frame = target
-            island.setExpanded(expanded, animated: true)
-            island.layoutSubtreeIfNeeded()
-        }, completionHandler: completion)
+        panel.convertToScreen(island.convert(island.shapeRect, to: nil)).contains(NSEvent.mouseLocation)
     }
 }

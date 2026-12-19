@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var shelf = IslandController(store: store)
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
+    private var cycleTimer: Timer?
 
     private static let toggleCombo = KeyCombo(
         keyCode: UInt32(kVK_ANSI_P), carbonModifiers: UInt32(controlKey | optionKey), label: "P"
@@ -35,6 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             store.add(CommandLine.arguments[(index + 1)...].map { URL(fileURLWithPath: $0) })
         }
         if CommandLine.arguments.contains("--show") { shelf.expand() }
+        // Debug aid: open and close on a timer so the animation can be recorded.
+        if CommandLine.arguments.contains("--cycle") {
+            cycleTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.shelf.toggle() }
+        }
     }
 
     private func updateStatusIcon() {
