@@ -13,12 +13,17 @@ A shelf for files in transit that lives in the notch. Start dragging a file anyw
 - **Start at Login** in the menu bar menu (needs the app in /Applications).
 - Right-click a file for *Show in Finder* and *Remove from Shelf*.
 
+## Install
+
+Download **Perch-x.y.z.dmg** from the [latest release](../../releases/latest), open it, and drag **Perch** onto **Applications**. The first launch needs one extra step because the app isn't from the App Store or a registered developer; *Read Me First.txt* in the disk image walks through it. Works on Apple Silicon and Intel.
+
 ## Build and run
 
 ```
 ./build.sh run      # builds build/Perch.app and launches it
 ./build.sh install  # builds, copies to /Applications and launches from there
-./test.sh         # unit tests for the store and island geometry
+./test.sh           # unit tests for the store and island geometry
+./scripts/release.sh  # universal app in dist/Perch-<version>.dmg
 ```
 
 Only the Command Line Tools are needed, no Xcode. Requires macOS 14 or later.

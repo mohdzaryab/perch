@@ -1,0 +1,41 @@
+Perch
+=====
+
+A shelf for files in transit that lives in the notch. Start dragging a
+file and an island opens out of the notch to hold it. Switch apps or
+spaces, then drag the file back out where you need it. Perch keeps
+references to your files; it never copies or moves them.
+
+Needs macOS 14 or later. No permissions to grant.
+
+
+INSTALL (two minutes, once)
+
+1. Drag Perch onto the Applications folder next to it. Open it from
+   Applications, not from this window.
+
+2. macOS blocks apps that aren't from the App Store or a registered
+   developer. The first time it says it "could not verify" Perch:
+     - Click Done (not Move to Bin).
+     - Open System Settings > Privacy & Security, scroll down to the
+       Security section, click "Open Anyway" next to Perch, then confirm
+       with your password.
+     - On macOS 14 Sonoma: Control-click Perch > Open > Open instead.
+
+3. A tray icon appears in the menu bar. Click it and choose Start at
+   Login if you want Perch around every day.
+
+
+USING IT
+
+- Start dragging a file anywhere. The island opens; drop the file on it.
+- While Perch holds files, a small count sits beside the notch. Move the
+  pointer there and the island opens again.
+- Drag a file out into any app. Drag from "3 files" beside the notch to
+  take them all at once. Files leave the island once dropped elsewhere.
+- Control+Option+P opens and closes the island by hand.
+- Right-click a file for Show in Finder and Remove from Shelf.
+- On a screen without a notch, the island hangs from the top centre of
+  the menu bar.
+
+Drags from Photos and Mail don't open the island yet.
