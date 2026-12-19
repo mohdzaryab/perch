@@ -46,7 +46,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func runDemo(files: [URL]) {
         guard let screen = NSScreen.main else { return }
         let level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 2)
-        demoBackdrop = DemoBackdrop(screen: screen, size: CGSize(width: 720, height: 240), below: level)
+        // `--demo-size 640x400` (given before `--demo`) changes the backdrop from the default 720x240.
+        var size = CGSize(width: 720, height: 240)
+        if let index = CommandLine.arguments.firstIndex(of: "--demo-size"), index + 1 < CommandLine.arguments.count {
+            let parts = CommandLine.arguments[index + 1].split(separator: "x").compactMap { Double($0) }
+            if parts.count == 2 { size = CGSize(width: parts[0], height: parts[1]) }
+        }
+        demoBackdrop = DemoBackdrop(screen: screen, size: size, below: level)
         let steps: [(TimeInterval, () -> Void)] = [
             (2.5, { [weak self] in self?.shelf.expand(on: screen) }),
             (3.9, { [weak self] in self?.store.add(files) }),
