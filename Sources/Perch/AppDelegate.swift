@@ -4,7 +4,7 @@ import Carbon.HIToolbox
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let store = ShelfStore()
     private let watcher = DragWatcher()
-    private lazy var shelf = ShelfPanelController(store: store)
+    private lazy var shelf = IslandController(store: store)
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
 
@@ -25,13 +25,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.updateStatusIcon()
         }
 
-        watcher.onFileDragBegan = { [weak self] in self?.shelf.showNearCursor() }
-        watcher.onDragEnded = { [weak self] in self?.shelf.hideIfIdle(after: 0.4) }
+        watcher.onFileDragBegan = { [weak self] in self?.shelf.expand() }
+        watcher.onDragEnded = { [weak self] in self?.shelf.scheduleSettle(after: 0.5) }
         watcher.start()
 
         hotKey = HotKey(Self.toggleCombo) { [weak self] in self?.shelf.toggle() }
 
-        if CommandLine.arguments.contains("--show") { shelf.showNearCursor() }
+        if let index = CommandLine.arguments.firstIndex(of: "--add") {
+            store.add(CommandLine.arguments[(index + 1)...].map { URL(fileURLWithPath: $0) })
+        }
+        if CommandLine.arguments.contains("--show") { shelf.expand() }
     }
 
     private func updateStatusIcon() {
@@ -47,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         let toggle = NSMenuItem(
-            title: shelf.isVisible ? "Hide Shelf" : "Show Shelf", action: #selector(toggleShelf), keyEquivalent: "p"
+            title: shelf.state == .expanded ? "Hide Shelf" : "Show Shelf", action: #selector(toggleShelf), keyEquivalent: "p"
         )
         toggle.keyEquivalentModifierMask = [.control, .option]
         toggle.target = self

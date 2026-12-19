@@ -45,41 +45,62 @@ import Testing
     }
 }
 
-@Suite struct ShelfPlacementTests {
-    private let visible = CGRect(x: 0, y: 0, width: 1440, height: 900)
-    private let size = CGSize(width: 124, height: 200)
+@Suite struct IslandGeometryTests {
+    private let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+    private let notched = NotchInfo(notchWidth: 185, topHeight: 32)
+    private let plain = NotchInfo(notchWidth: 0, topHeight: 24)
 
-    @Test func picksTheNearerEdge() {
-        #expect(ShelfPlacement.edge(cursorX: 200, visible: visible) == .left)
-        #expect(ShelfPlacement.edge(cursorX: 1300, visible: visible) == .right)
+    @Test func hangsFromTheTopCentreOfTheScreen() {
+        let frame = IslandGeometry.frame(size: CGSize(width: 400, height: 120), screenFrame: screen)
+        #expect(frame.midX == screen.midX)
+        #expect(frame.maxY == screen.maxY)
+        #expect(frame.height == 120)
     }
 
-    @Test func picksTheNearerEdgeOnASecondScreen() {
-        let second = CGRect(x: 1440, y: 0, width: 1920, height: 1080)
-        #expect(ShelfPlacement.edge(cursorX: 1500, visible: second) == .left)
-        #expect(ShelfPlacement.edge(cursorX: 3300, visible: second) == .right)
+    @Test func hangsFromTheTopOfASecondScreen() {
+        let second = CGRect(x: 1512, y: -100, width: 1920, height: 1080)
+        let frame = IslandGeometry.frame(size: CGSize(width: 400, height: 120), screenFrame: second)
+        #expect(frame.midX == second.midX)
+        #expect(frame.maxY == second.maxY)
     }
 
-    @Test func sitsAgainstTheEdgeLevelWithTheCursor() {
-        let right = ShelfPlacement.frame(size: size, edge: .right, centerY: 450, visible: visible)
-        #expect(right.maxX == 1440 - ShelfPlacement.inset)
-        #expect(right.midY == 450)
-        let left = ShelfPlacement.frame(size: size, edge: .left, centerY: 450, visible: visible)
-        #expect(left.minX == ShelfPlacement.inset)
+    @Test func restsAsTheNotchItself() {
+        #expect(IslandGeometry.restingSize(notched) == CGSize(width: 185, height: 32))
     }
 
-    @Test func staysOnScreenNearTheTopAndBottom() {
-        let top = ShelfPlacement.frame(size: size, edge: .right, centerY: 890, visible: visible)
-        #expect(top.maxY == 900 - ShelfPlacement.inset)
-        let bottom = ShelfPlacement.frame(size: size, edge: .right, centerY: 5, visible: visible)
-        #expect(bottom.minY == ShelfPlacement.inset)
+    @Test func compactShowsAWingEachSideOfTheNotch() {
+        let size = IslandGeometry.compactSize(notched)
+        #expect(size.width == 185 + IslandGeometry.wing * 2)
+        #expect(size.height == 32)
+        #expect(IslandGeometry.compactSize(plain).height == 24)
     }
 
-    @Test func heightGrowsWithFilesUpToTheCap() {
-        let one = ShelfMetrics.height(itemCount: 1)
-        let two = ShelfMetrics.height(itemCount: 2)
-        #expect(two - one == ShelfMetrics.tileHeight + ShelfMetrics.gap)
-        #expect(ShelfMetrics.height(itemCount: 50) == ShelfMetrics.height(itemCount: ShelfMetrics.maxVisibleTiles))
-        #expect(ShelfMetrics.height(itemCount: 0) == ShelfMetrics.headerHeight + ShelfMetrics.emptyBodyHeight)
+    @Test func expandedIsWiderThanTheNotchAndFitsFiveTiles() {
+        for notch in [notched, plain, NotchInfo(notchWidth: 400, topHeight: 38)] {
+            let size = IslandGeometry.expandedSize(notch)
+            #expect(size.width >= notch.notchWidth + 240)
+            #expect(size.width >= IslandGeometry.contentWidth(count: 5) + IslandGeometry.bodyPadding * 2)
+            #expect(size.height == notch.topHeight + IslandGeometry.bodyHeight)
+        }
+    }
+
+    @Test func windowPadsTheExpandedIslandButStaysFlushWithTheTop() {
+        let island = IslandGeometry.frame(size: IslandGeometry.expandedSize(notched), screenFrame: screen)
+        let window = IslandGeometry.windowFrame(notched, screenFrame: screen)
+        #expect(window.maxY == screen.maxY)
+        #expect(window.minX == island.minX - IslandGeometry.windowPadding)
+        #expect(window.minY == island.minY - IslandGeometry.windowPadding)
+        #expect(window.midX == island.midX)
+    }
+
+    @Test func tilesAreCentredWhenTheyFitAndPackedWhenTheyDoNot() {
+        let step = IslandGeometry.tileSize.width + IslandGeometry.tileGap
+        let two = IslandGeometry.tileOffsets(count: 2, available: 400)
+        #expect(two.count == 2)
+        #expect(two[0] == (400 - IslandGeometry.contentWidth(count: 2)) / 2)
+        #expect(two[1] - two[0] == step)
+        let many = IslandGeometry.tileOffsets(count: 9, available: 400)
+        #expect(many.first == 0)
+        #expect(IslandGeometry.tileOffsets(count: 0, available: 400).isEmpty)
     }
 }
