@@ -45,6 +45,34 @@ import Testing
     }
 }
 
+@Suite struct PromiseInboxTests {
+    private func makeInbox() -> PromiseInbox {
+        PromiseInbox(root: FileManager.default.temporaryDirectory.appendingPathComponent("perch-tests-\(UUID().uuidString)/Promised"))
+    }
+
+    @Test func eachPromiseGetsItsOwnEmptyFolder() throws {
+        let inbox = makeInbox()
+        defer { inbox.purge() }
+        let first = try inbox.makeDestination()
+        let second = try inbox.makeDestination()
+        #expect(first != second)
+        #expect(first.deletingLastPathComponent().path == inbox.root.path)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: first.path).isEmpty)
+    }
+
+    @Test func purgeRemovesEverythingAndTheInboxStillWorksAfter() throws {
+        let inbox = makeInbox()
+        let folder = try inbox.makeDestination()
+        try Data("x".utf8).write(to: folder.appendingPathComponent("photo.jpg"))
+        inbox.purge()
+        #expect(!FileManager.default.fileExists(atPath: inbox.root.path))
+        inbox.purge()
+        let again = try inbox.makeDestination()
+        #expect(FileManager.default.fileExists(atPath: again.path))
+        inbox.purge()
+    }
+}
+
 @Suite struct IslandGeometryTests {
     private let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
     private let notched = NotchInfo(notchWidth: 185, topHeight: 32)

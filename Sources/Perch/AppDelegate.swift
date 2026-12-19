@@ -5,7 +5,8 @@ import ServiceManagement
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let store = ShelfStore()
     private let watcher = DragWatcher()
-    private lazy var shelf = IslandController(store: store)
+    private let inbox = PromiseInbox()
+    private lazy var shelf = IslandController(store: store, inbox: inbox)
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
     private var demoBackdrop: DemoBackdrop?
@@ -15,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        inbox.purge()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let menu = NSMenu()
         menu.delegate = self

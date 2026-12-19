@@ -6,6 +6,7 @@ A shelf for files in transit that lives in the notch. Start dragging a file anyw
 
 - Lives in the menu bar; no Dock icon.
 - Holds references to the originals. Nothing is copied or moved.
+- Also takes drags from apps like Photos and Mail. Those have no file on disk yet, so Perch has the app write one into its cache folder, which is emptied on each launch.
 - Drag one file out, or drag from the header to take them all. Files leave the shelf once dropped elsewhere.
 - While it holds files, a small count sits beside the notch; hover it to open the island again.
 - Disappears into the notch when empty. **⌃⌥P** opens or closes it by hand.
@@ -30,6 +31,6 @@ Only the Command Line Tools are needed, no Xcode. Requires macOS 14 or later.
 
 ## Not yet
 
-Text and image snippets, file promises (drags from Photos or Mail), multiple shelves, and keeping the shelf across restarts.
+Text and image snippets, multiple shelves, and keeping the shelf across restarts.
 
 The demo above is recorded with `Perch --demo <files>`, which plays a fixed sequence over a plain backdrop.

@@ -4,7 +4,7 @@ import AppKit
 ///
 /// Mouse events are observed with global and local monitors (no Accessibility permission needed
 /// for mouse events). A drag is recognised when the drag pasteboard changes after the mouse went
-/// down and it holds file URLs.
+/// down and it holds file URLs or file promises (what Photos and Mail drag).
 final class DragWatcher {
     var onFileDragBegan: (() -> Void)?
     var onDragEnded: (() -> Void)?
@@ -65,6 +65,11 @@ final class DragWatcher {
 
     static func holdsFiles(_ pasteboard: NSPasteboard) -> Bool {
         pasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+            || pasteboard.canReadObject(forClasses: [NSFilePromiseReceiver.self], options: nil)
+    }
+
+    static func promiseReceivers(from pasteboard: NSPasteboard) -> [NSFilePromiseReceiver] {
+        (pasteboard.readObjects(forClasses: [NSFilePromiseReceiver.self], options: nil) as? [NSFilePromiseReceiver]) ?? []
     }
 
     static func fileURLs(from pasteboard: NSPasteboard) -> [URL] {

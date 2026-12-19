@@ -100,6 +100,7 @@ final class IslandView: NSView {
     var onDragArrived: (() -> Void)?
 
     private let store: ShelfStore
+    private let inbox: PromiseInbox
     private var tiles: [FileTileView] = []
 
     enum ShapeAnimation { case none, open, close }
@@ -126,8 +127,9 @@ final class IslandView: NSView {
     private let tileContainer = FlippedView()
     private let dropHint = DropHintView(frame: .zero)
 
-    init(store: ShelfStore) {
+    init(store: ShelfStore, inbox: PromiseInbox) {
         self.store = store
+        self.inbox = inbox
         super.init(frame: .zero)
         wantsLayer = true
         layer?.backgroundColor = NSColor.black.cgColor
@@ -183,7 +185,9 @@ final class IslandView: NSView {
         expandedView.addSubview(dropHint)
         addSubview(expandedView)
 
-        registerForDraggedTypes([.fileURL])
+        registerForDraggedTypes(
+            [.fileURL] + NSFilePromiseReceiver.readableDraggedTypes.map { NSPasteboard.PasteboardType($0) }
+        )
         setExpanded(false)
         reload()
     }
@@ -391,9 +395,15 @@ final class IslandView: NSView {
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         setHighlighted(false)
         guard accepts(sender) else { return false }
+        // Real files win when a drag offers both.
         let urls = DragWatcher.fileURLs(from: sender.draggingPasteboard)
-        guard !urls.isEmpty else { return false }
-        store.add(urls)
+        if !urls.isEmpty {
+            store.add(urls)
+            return true
+        }
+        let promises = DragWatcher.promiseReceivers(from: sender.draggingPasteboard)
+        guard !promises.isEmpty else { return false }
+        inbox.receive(promises) { [weak store] url in store?.add([url]) }
         return true
     }
 }

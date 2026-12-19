@@ -41,9 +41,9 @@ final class IslandController {
     private var settleWork: DispatchWorkItem?
     private var draggingOut = false
 
-    init(store: ShelfStore) {
+    init(store: ShelfStore, inbox: PromiseInbox) {
         self.store = store
-        island = IslandView(store: store)
+        island = IslandView(store: store, inbox: inbox)
         panel = IslandPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.mainMenuWindow)) + 2)
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
