@@ -4,7 +4,7 @@ Perch
 A shelf for files in transit that lives in the notch. Start dragging a
 file and an island opens out of the notch to hold it. Switch apps or
 spaces, then drag the file back out where you need it. Perch keeps
-references to your files; it never copies or moves them.
+references to your files; it doesn't copy or move them.
 
 Needs macOS 14 or later. No permissions to grant.
 
@@ -38,4 +38,6 @@ USING IT
 - On a screen without a notch, the island hangs from the top centre of
   the menu bar.
 
-Drags from Photos and Mail don't open the island yet.
+Drags from Photos and Mail work too. Those apps have no file on disk to
+point at, so Perch keeps an exported copy in its cache folder and empties
+that folder each time it starts.
